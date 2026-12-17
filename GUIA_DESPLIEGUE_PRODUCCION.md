@@ -1,0 +1,22 @@
+# Publicación controlada
+
+**Estado al 17/12/2026.** Docker y Compose concluidos en QA local. GitHub privado en preparación. Las entradas anteriores sobre fallos de Docker se conservan como historial.
+
+Se sustituyó una contraseña local coincidente en backend/.env.example por un valor ficticio. Revisar historial antes de subir. Desde la raíz ejecutar `python3 scripts/github-private.py --publish` con la cuenta de GitHub prevista. Antes de exponer el backend, coordinar la rotación del SUPERADMIN con el titular. Render usa Dockerfile en la raíz y /api/health/ready. Una vez confirmado el origen HTTPS de Render, generar frontend/vercel.json desde frontend con RENDER_API_ORIGIN y node scripts/configure-vercel.mjs. Usar VITE_API_URL=/api.
+ 
+Alcance confirmado por el titular: demostración académica sin actividad comercial. Usar datos de QA y una rama aislada del proyecto Neon existente, previa autorización. No copiar clientes, sesiones ni el administrador comercial al entorno de demostración.
+
+No hay URL pública validada ni publicación autorizada. Los pasos de los paneles están en [la guía de integración](GUIA_NEON_RENDER_VERCEL_BREVO.md).
+
+Antes de publicar, acordar la rotación de la contraseña del SUPERADMIN. La cuenta se migró con su credencial original. El cambio requiere autorización independiente, un gestor privado y comprobación posterior de revocación de sesiones, acceso y recuperación. No incluir esa clave en la configuración de Render ni compartirla por chat.
+
+1. En la terminal del propietario, compruebe `git rev-parse --show-toplevel`, `git status -sb`, `git branch --show-current`, `git remote` y `gh auth status` sin compartir tokens. No inicialice encima de un clon oculto. Si la carpeta original carece realmente de historial, prepare `git init -b main` allí. Si la autenticación sigue fallando con red disponible, use `gh auth login --web`.
+2. Compruebe los archivos ya rastreados además de los ignorados. Revise historial con un escáner local con redacción. Ante exposición revoque la credencial en el proveedor, genere un reemplazo y actualice las variables privadas antes de publicar. Un ignore no retira secretos de commits anteriores.
+3. Resumen para aprobación posterior: frontend React, API Nest, esquema y cuatro migraciones, scripts de QA, contenedores, manifiestos y documentación. Excluir configuraciones privadas, credenciales, datos, volcados, compilados y dependencias. Presentar al propietario lista final, rama y destino privado antes de crear remoto, hacer commit o push. Compartir enlace con el docente solo cuando exista y tenga acceso autorizado.
+4. Seguir [el plan de respaldo](PLAN_BACKUP_RESTORE.md). La instalación de Neon fue completada y verificada. No repetirla. Exigir autorización para cambios adicionales. El backend sincroniza permisos al iniciar. El Dockerfile predeterminado no ejecuta seeds ni migraciones. Conservar el origen sin modificaciones.
+5. Con autorización, desplegar Render y después Vercel. La URL de Render se necesita para generar frontend/vercel.json. Revisar y aprobar también ese cambio antes de publicarlo. Mantener desactivado el despliegue automático hasta terminar las comprobaciones.
+6. Verificar /api/health y /api/health/ready primero en Render y después por el proxy. Swagger en /api/docs requiere ENABLE_SWAGGER=true en producción. Por defecto debe estar cerrado. Probar navegación directa /recuperar y /admin, CAPTCHA, cookies Secure, refresh, CSRF, logout y revocación. Comprobar que respuestas privadas y cookies no queden en caché. La API usa un proceso con CAPTCHA en memoria.
+7. Usar únicamente un usuario de prueba habilitado y autorizado para recuperación. Revisar trazas del proveedor y Gmail. En producción no ejecutar pruebas comerciales ni cambiar la contraseña del administrador.
+8. Si falla una versión, detener el avance y revisar Logs en Render y Deployments en Vercel. Con autorización volver al artefacto anterior compatible con el esquema. No revertir datos automáticamente. Medir tamaño de PostgreSQL, fotos, errores de autenticación, disponibilidad y antigüedad del último respaldo.
+
+El plan [Vercel Hobby](https://vercel.com/legal/terms) limita el uso a fines personales o no comerciales. Para operar la empresa confirme un plan compatible antes de publicar. Una alternativa técnica para evaluar es el destino combined del Dockerfile en un solo origen, con SERVE_WEB=true. Requiere comprobar las condiciones del proveedor. No se ha contratado ningún servicio.

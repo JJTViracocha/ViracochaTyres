@@ -1,0 +1,651 @@
+// ViracochaTyres — modelo de datos (PostgreSQL)
+// Los estados se guardan como texto (con restricciones CHECK en la migración de restricciones).
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+  // CommonJS resuelve los .js compilados y ts-node resuelve los .ts de desarrollo.
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Counter {
+  name  String @id
+  value Int    @default(0)
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  active   Boolean   @default(true)
+  products Product[]
+}
+
+model Brand {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  active   Boolean   @default(true)
+  products Product[]
+}
+
+model Warehouse {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  address     String   @default("")
+  description String   @default("")
+  notes       String   @default("")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  sectors     Sector[]
+  stock       StockLevel[]
+  usedTires   UsedTire[]
+}
+
+model Sector {
+  id          String     @id @default(uuid())
+  warehouseId String
+  code        String
+  name        String
+  notes       String     @default("")
+  active      Boolean    @default(true)
+  warehouse   Warehouse  @relation(fields: [warehouseId], references: [id])
+  locations   Location[]
+
+  @@unique([warehouseId, code])
+}
+
+model Location {
+  id          String       @id @default(uuid())
+  sectorId    String
+  code        String
+  row         String       @default("")
+  position    String       @default("")
+  description String       @default("")
+  active      Boolean      @default(true)
+  sector      Sector       @relation(fields: [sectorId], references: [id])
+  stock       StockLevel[]
+  usedTires   UsedTire[]
+
+  @@unique([sectorId, code])
+}
+
+model Product {
+  id            String    @id @default(uuid())
+  code          String    @unique
+  name          String
+  categoryId    String
+  brandId       String
+  model         String    @default("")
+  size          String    @default("")
+  description   String    @default("")
+  cost          Decimal   @default(0) @db.Decimal(14, 2)
+  price         Decimal   @default(0) @db.Decimal(14, 2)
+  minStock      Int       @default(0)
+  active        Boolean   @default(true)
+  published     Boolean   @default(true)
+  photos        String[]
+  construction  String?
+  application   String?
+  loadIndex     String?
+  speedIndex    String?
+  supplierId    String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  category      Category  @relation(fields: [categoryId], references: [id])
+  brand         Brand     @relation(fields: [brandId], references: [id])
+  supplier      Supplier? @relation(fields: [supplierId], references: [id])
+  stock         StockLevel[]
+  lots          Lot[]
+
+  @@index([categoryId])
+}
+
+model StockLevel {
+  id          String    @id @default(uuid())
+  productId   String
+  warehouseId String
+  locationId  String
+  available   Int       @default(0)
+  reserved    Int       @default(0)
+  product     Product   @relation(fields: [productId], references: [id])
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  location    Location  @relation(fields: [locationId], references: [id])
+
+  @@unique([productId, locationId])
+  @@index([warehouseId])
+}
+
+model Lot {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  productId   String
+  purchaseId  String?
+  warehouseId String
+  qty         Int
+  date        DateTime  @default(now())
+  product     Product   @relation(fields: [productId], references: [id])
+  purchase    Purchase? @relation(fields: [purchaseId], references: [id])
+}
+
+model UsedTire {
+  id             String    @id @default(uuid())
+  code           String    @unique
+  brand          String
+  model          String
+  size           String
+  construction   String    @default("Radial")
+  application    String    @default("Mixta")
+  treadMm        Int
+  overall        String    @default("Bueno")
+  treadCondition String    @default("")
+  sidewallLeft   String    @default("Bueno")
+  sidewallRight  String    @default("Bueno")
+  beads          String    @default("")
+  cuts           String    @default("")
+  cracks         String    @default("")
+  irregularWear  String    @default("")
+  deformations   String    @default("")
+  repairs        String    @default("")
+  notes          String    @default("")
+  photos         String[]
+  purchasePrice  Decimal   @default(0) @db.Decimal(14, 2)
+  price          Decimal   @default(0) @db.Decimal(14, 2)
+  supplierId     String?
+  purchaseId     String?
+  origin         String    @default("")
+  acquiredAt     DateTime  @default(now())
+  warehouseId    String
+  locationId     String
+  status         String    @default("Disponible")
+  published      Boolean   @default(true)
+  active         Boolean   @default(true)
+  reservationId  String?
+  saleId         String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  supplier       Supplier? @relation(fields: [supplierId], references: [id])
+  purchase       Purchase? @relation(fields: [purchaseId], references: [id])
+  warehouse      Warehouse @relation(fields: [warehouseId], references: [id])
+  location       Location  @relation(fields: [locationId], references: [id])
+
+  @@index([status])
+}
+
+model Customer {
+  id           String        @id @default(uuid())
+  name         String
+  type         String        @default("Empresa")
+  nit          String        @default("")
+  phone        String        @default("")
+  whatsapp     String        @default("")
+  email        String        @default("")
+  address      String        @default("")
+  city         String        @default("")
+  notes        String        @default("")
+  active       Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  sales        Sale[]
+  reservations Reservation[]
+  quotations   Quotation[]
+  user         User?
+}
+
+model Supplier {
+  id        String     @id @default(uuid())
+  name      String
+  nit       String     @default("")
+  contact   String     @default("")
+  phone     String     @default("")
+  whatsapp  String     @default("")
+  email     String     @default("")
+  country   String     @default("Bolivia")
+  city      String     @default("")
+  address   String     @default("")
+  type      String     @default("Nacional")
+  notes     String     @default("")
+  active    Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  purchases Purchase[]
+  products  Product[]
+  usedTires UsedTire[]
+}
+
+model Purchase {
+  id           String         @id @default(uuid())
+  number       String         @unique
+  supplierId   String
+  date         DateTime
+  dueDate      DateTime
+  type         String         @default("Local")
+  currency     String         @default("BOB")
+  exchangeRate Decimal        @default(1) @db.Decimal(10, 4)
+  docNumber    String         @default("")
+  warehouseId  String
+  notes        String         @default("")
+  country      String         @default("")
+  status       String         @default("Pendiente")
+  extras       Json
+  paid         Decimal        @default(0) @db.Decimal(14, 2)
+  createdAt    DateTime       @default(now())
+  supplier     Supplier       @relation(fields: [supplierId], references: [id])
+  items        PurchaseItem[]
+  receptions   PurchaseReception[]
+  payments     Payment[]
+  lots         Lot[]
+  usedTires    UsedTire[]
+}
+
+model PurchaseItem {
+  id          String   @id @default(uuid())
+  purchaseId  String
+  position    Int      @default(0)
+  kind        String
+  productId   String?
+  description String
+  qty         Int
+  unitCost    Decimal  @db.Decimal(14, 4)
+  discount    Decimal  @default(0) @db.Decimal(14, 2)
+  received    Int      @default(0)
+  damaged     Int      @default(0)
+  tire        Json?
+  usedTireId  String?
+  purchase    Purchase @relation(fields: [purchaseId], references: [id])
+}
+
+model PurchaseReception {
+  id         String   @id @default(uuid())
+  purchaseId String
+  date       DateTime @default(now())
+  note       String   @default("")
+  lines      Json
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+}
+
+model Sale {
+  id            String      @id @default(uuid())
+  number        String      @unique
+  date          DateTime
+  dueDate       DateTime
+  customerId    String
+  type          String      @default("Contado")
+  warehouseId   String
+  payMethod     String      @default("Efectivo")
+  discount      Decimal     @default(0) @db.Decimal(14, 2)
+  notes         String      @default("")
+  status        String      @default("Pendiente")
+  total         Decimal     @default(0) @db.Decimal(14, 2)
+  paid          Decimal     @default(0) @db.Decimal(14, 2)
+  returned      Decimal     @default(0) @db.Decimal(14, 2)
+  reservationId String?
+  quotationId   String?
+  createdAt     DateTime    @default(now())
+  customer      Customer    @relation(fields: [customerId], references: [id])
+  items         SaleItem[]
+  payments      Payment[]
+  returns       SaleReturn[]
+  warranties    Warranty[]
+
+  @@index([customerId])
+  @@index([date])
+}
+
+model SaleItem {
+  id          String       @id @default(uuid())
+  saleId      String
+  position    Int          @default(0)
+  kind        String
+  productId   String?
+  usedTireId  String?
+  code        String
+  description String
+  qty         Int
+  suggested   Decimal      @db.Decimal(14, 2)
+  price       Decimal      @db.Decimal(14, 2)
+  discount    Decimal      @default(0) @db.Decimal(14, 2)
+  cost        Decimal      @db.Decimal(14, 2)
+  returned    Int          @default(0)
+  sale        Sale         @relation(fields: [saleId], references: [id])
+  returns     SaleReturn[]
+}
+
+model Payment {
+  id            String       @id @default(uuid())
+  date          DateTime
+  kind          String
+  saleId        String?
+  purchaseId    String?
+  reservationId String?
+  partyId       String
+  refNumber     String
+  amount        Decimal      @db.Decimal(14, 2)
+  method        String       @default("Efectivo")
+  notes         String       @default("")
+  voided        Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  sale          Sale?        @relation(fields: [saleId], references: [id])
+  purchase      Purchase?    @relation(fields: [purchaseId], references: [id])
+  receipt       Receipt?
+  cashMovement  CashMovement?
+
+  @@index([saleId])
+  @@index([purchaseId])
+}
+
+model Receipt {
+  id            String   @id @default(uuid())
+  number        String   @unique
+  paymentId     String   @unique
+  date          DateTime
+  kind          String
+  partyName     String
+  partyDoc      String   @default("")
+  concept       String
+  refType       String
+  refNumber     String
+  saleId        String?
+  purchaseId    String?
+  amount        Decimal  @db.Decimal(14, 2)
+  method        String
+  balanceBefore Decimal  @db.Decimal(14, 2)
+  balanceAfter  Decimal  @db.Decimal(14, 2)
+  notes         String   @default("")
+  issuedBy      String   @default("Usuario demo")
+  createdAt     DateTime @default(now())
+  payment       Payment  @relation(fields: [paymentId], references: [id])
+}
+
+model SaleReturn {
+  id          String    @id @default(uuid())
+  number      String    @unique
+  date        DateTime
+  saleId      String
+  saleItemId  String
+  description String
+  qty         Int
+  amount      Decimal   @db.Decimal(14, 2)
+  reason      String
+  notes       String    @default("")
+  resolution  String    @default("Pendiente de revisión")
+  reviewedAt  DateTime?
+  sale        Sale      @relation(fields: [saleId], references: [id])
+  saleItem    SaleItem  @relation(fields: [saleItemId], references: [id])
+}
+
+model Warranty {
+  id          String   @id @default(uuid())
+  saleId      String
+  customerId  String
+  description String
+  code        String
+  startsAt    DateTime
+  expires     DateTime
+  status      String   @default("Vigente")
+  sale        Sale     @relation(fields: [saleId], references: [id])
+}
+
+model Reservation {
+  id          String    @id @default(uuid())
+  number      String    @unique
+  customerId  String
+  kind        String
+  productId   String?
+  usedTireId  String?
+  warehouseId String
+  description String
+  qty         Int
+  date        DateTime
+  due         DateTime
+  deposit     Decimal   @default(0) @db.Decimal(14, 2)
+  notes       String    @default("")
+  status      String    @default("Pendiente")
+  saleId      String?
+  createdAt   DateTime  @default(now())
+  customer    Customer  @relation(fields: [customerId], references: [id])
+}
+
+model Expense {
+  id        String        @id @default(uuid())
+  concept   String
+  category  String
+  date      DateTime
+  amount    Decimal       @db.Decimal(14, 2)
+  doc       String        @default("")
+  notes     String        @default("")
+  active    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+  cash      CashMovement?
+}
+
+model CashSession {
+  id        String         @id @default(uuid())
+  number    Int            @unique
+  opening   Decimal        @default(0) @db.Decimal(14, 2)
+  openedAt  DateTime       @default(now())
+  closedAt  DateTime?
+  closing   Decimal?       @db.Decimal(14, 2)
+  isOpen    Boolean        @default(true)
+  movements CashMovement[]
+}
+
+model CashMovement {
+  id        String      @id @default(uuid())
+  sessionId String
+  date      DateTime
+  type      String
+  concept   String
+  amount    Decimal     @db.Decimal(14, 2)
+  source    String
+  paymentId String?     @unique
+  expenseId String?     @unique
+  session   CashSession @relation(fields: [sessionId], references: [id])
+  payment   Payment?    @relation(fields: [paymentId], references: [id])
+  expense   Expense?    @relation(fields: [expenseId], references: [id])
+
+  @@index([sessionId])
+}
+
+model InventoryMovement {
+  id          String   @id @default(uuid())
+  date        DateTime
+  type        String
+  productId   String?
+  usedTireId  String?
+  itemCode    String
+  itemName    String
+  qty         Int
+  reason      String
+  doc         String   @default("")
+  warehouseId String?
+  locationId  String?
+  user        String   @default("Usuario demo")
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+  @@index([productId])
+}
+
+model Transfer {
+  id              String   @id @default(uuid())
+  number          String   @unique
+  date            DateTime
+  fromWarehouseId String
+  toWarehouseId   String
+  fromLocationId  String?
+  toLocationId    String
+  productId       String?
+  usedTireId      String?
+  itemCode        String
+  itemName        String
+  qty             Int
+  notes           String   @default("")
+  createdAt       DateTime @default(now())
+}
+
+model Quotation {
+  id            String          @id @default(uuid())
+  number        String          @unique
+  date          DateTime
+  validUntil    DateTime
+  customerId    String?
+  customerName  String
+  customerNit   String          @default("")
+  customerPhone String          @default("")
+  customerEmail String          @default("")
+  status        String          @default("Pendiente")
+  discount      Decimal         @default(0) @db.Decimal(14, 2)
+  total         Decimal         @default(0) @db.Decimal(14, 2)
+  notes         String          @default("")
+  conditions    String          @default("")
+  saleId        String?         @unique
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  customer      Customer?       @relation(fields: [customerId], references: [id])
+  items         QuotationItem[]
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid())
+  quotationId String
+  position    Int       @default(0)
+  kind        String
+  productId   String?
+  usedTireId  String?
+  code        String
+  description String
+  qty         Int
+  price       Decimal   @db.Decimal(14, 2)
+  discount    Decimal   @default(0) @db.Decimal(14, 2)
+  quotation   Quotation @relation(fields: [quotationId], references: [id])
+}
+
+model Inquiry {
+  id          String   @id @default(uuid())
+  date        DateTime @default(now())
+  name        String
+  phone       String
+  productId   String?
+  productName String   @default("")
+  message     String
+  status      String   @default("Nueva")
+}
+
+// ---------- Autenticación, RBAC, Sesiones y Auditoría ----------
+
+model Role {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  name        String
+  description String           @default("")
+  isSystem    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(uuid())
+  code        String           @unique
+  module      String
+  name        String
+  description String           @default("")
+  roles       RolePermission[]
+
+  @@index([module])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id                  String           @id @default(uuid())
+  email               String           @unique
+  username            String?          @unique
+  fullName            String
+  phone               String           @default("")
+  passwordHash        String
+  isActive            Boolean          @default(true)
+  mustChangePassword  Boolean          @default(false)
+  resetHash           String?          @unique
+  resetExpires        DateTime?
+  failedLoginAttempts Int              @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  passwordChangedAt   DateTime         @default(now())
+  customerId          String?          @unique
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+  customer            Customer?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  roles               UserRole[]
+  sessions            RefreshSession[]
+  auditLogs           AuditLog[]
+
+  @@index([isActive])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+  assignedBy String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RefreshSession {
+  id                  String    @id @default(uuid())
+  userId              String
+  familyId            String
+  tokenHash           String    @unique
+  userAgent           String    @default("")
+  ipAddress           String    @default("")
+  expiresAt           DateTime
+  revokedAt           DateTime?
+  replacedBySessionId String?
+  createdAt           DateTime  @default(now())
+  lastUsedAt          DateTime  @default(now())
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  userEmail String   @default("")
+  userName  String   @default("")
+  action    String
+  module    String
+  entityId  String?
+  summary   String
+  metadata  Json?
+  ipAddress String   @default("")
+  userAgent String   @default("")
+  outcome   String   @default("SUCCESS")
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([module])
+  @@index([action])
+  @@index([createdAt])
+}

@@ -1,0 +1,7 @@
+# Continuación segura
+
+1. Leer [resultados](RESULTADOS_DE_PRUEBAS.md) y el anexo F de la [auditoría](AUDITORIA_COMPLETA_VIRACOCHATYRES.md). Las cuentas del archivo privado corresponden solo a QA temporal. No recrear el SUPERADMIN comercial.
+2. Con acceso a PostgreSQL, confirmar destino local o Neon y comprobar la cuenta existente sin cambiar credenciales. Seguir [respaldo y restauración](GUIA_ADMINISTRADOR.md). Ningún destino fue limpiado. No borrar datos si el respaldo y la restauración de ensayo no son verificables.
+3. El propietario confirmó el remitente oficial de Brevo. En backend repetir npm run smtp:brevo desde una red con salida SMTP. La prueba de entrega sigue pendiente. Enviar como máximo un mensaje al buzón oficial y verificar recepción. No usar cuentas de clientes.
+4. Ejecutar QA en un sistema con sockets habilitados. Comprobar el asistente, perfil obligatorio, filtros, modales, teclado, gráficas y PDF en escritorio, tablet y móvil. Validar los formularios por rol y probar concurrencia con PostgreSQL normal. Ampliar escenarios de llantas individuales, importación, crédito y vencimientos con anticipos. Completar documentación de respuestas pendientes en Swagger.
+5. Repetir npm audit con acceso al registro. Verificar Docker y Kubernetes en entorno aislado. Revisar exclusiones, historial real y cuenta de GitHub. Solicitar autorización final antes de publicar o crear servicios. No hay URL de producción.

@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-neutral-100 text-neutral-800 antialiased; font-family: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif; }
+}
+@layer components {
+  .input { @apply w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm placeholder:text-neutral-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600 disabled:bg-neutral-100; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-md bg-brand-700 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-outline { @apply inline-flex items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 transition hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-md bg-red-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-sm { @apply !px-2.5 !py-1.5 !text-xs; }
+  .card { @apply rounded-lg border border-neutral-200 bg-white shadow-sm; }
+  .label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-neutral-500; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #print-area, #print-area * { visibility: visible; }
+  #print-area { position: absolute; left: 0; top: 0; width: 100%; padding: 16px; }
+  .no-print { display: none !important; }
+}
+
+@media (max-width: 640px) {
+  .input { min-height: 44px; font-size: 16px; }
+  .btn-primary, .btn-danger, .btn-outline, button[aria-label] { min-height: 44px; min-width: 44px; }
+  main, .card { min-width: 0; }
+  .recharts-wrapper { font-size: 11px; }
+}
+:where(a, button, [tabindex="0"]):focus-visible {
+  outline: 3px solid #ad2341;
+  outline-offset: 2px;
+}
+@media (max-width: 768px) {
+  th button, nav a { min-height: 44px; }
+  [role="dialog"] { overflow-wrap: anywhere; }
+  [role="dialog"] .input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; }
+}

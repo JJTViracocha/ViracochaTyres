@@ -1,0 +1,25 @@
+ESTADO VIGENTE EN PENDIENTES_CONTINUACION_CODEX.md Y ANEXO F DE LA AUDITORÍA.
+Se confirmó el remitente. El diagnóstico privado de Brevo falló por conectividad o rechazo temporal. No se envió correo.
+
+HISTÓRICO ANTERIOR
+PUNTO DE CONTINUACIÓN — 16/12/2026
+Leer matriz del anexo A y anexo E de AUDITORIA_COMPLETA_VIRACOCHATYRES.txt.
+El apartado E3 contiene el inventario de cambios y E1 los resultados. No repetir
+la implementación de correo, asistente ni las correcciones comerciales.
+
+1. En la instalación autorizada comprobar las dos columnas de recuperación según
+   sección 38. Inspeccionar gestor y estado antes de cualquier migración. Respaldo
+   verificado, ensayo aislado y autorización antes de intervenir. No usar seeds.
+2. Seguir GUIA_INSTALACION_Y_EJECUCION.txt apartado 3. Faltan APP_URL, SMTP_HOST,
+   SMTP_PORT, SMTP_USER, SMTP_PASSWORD y SMTP_FROM. No pedir claves por chat.
+   Verificar smtp:check y recepción en buzón de QA autorizado. No usar SUPERADMIN.
+3. Ejecutar contra QA aislada por TCP y navegador. Probar login, recuperación,
+   sesión expirada, permisos por rol, móvil, formularios, gráficos, PDF, asistente
+   y Swagger. Comprobar concurrencia real de login, reservas, descuentos,
+   devoluciones, stock y caja. Ampliar cobertura de usadas, importaciones,
+   crédito, categorías, anticipos vencidos y documentación de respuestas.
+4. Validar Docker con daemon accesible y Minikube con kubectl, PVC independiente
+   y permisos. Revisar git status, remoto e historial en el clon auténtico.
+   Preparar commits separados de correo, asistente, operaciones, pruebas y
+   despliegue. Sin publicar ni crear recursos sin autorización. Configuración
+   para Neon, Render y Vercel en la guía. Ninguna URL externa verificada.
